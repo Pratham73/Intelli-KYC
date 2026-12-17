@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IntelliKYC | Smart Verification Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="login-screen">
+  <div class="login-bg-art"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-shield">🛡️</span>
+      <span class="login-brand">Intelli<b>KYC</b></span>
+    </div>
+    <p class="login-tagline" id="lt-tagline">Secure identity verification powered by AI</p>
+
+    <!-- Language selector on login screen -->
+    <div class="lang-bar" id="login-lang-bar">
+      <span id="lt-chooselang">Choose Language:</span>
+      <button class="lang-btn active" onclick="setLang('en')" id="lang-en">English</button>
+      <button class="lang-btn" onclick="setLang('hi')" id="lang-hi">हिन्दी</button>
+      <button class="lang-btn" onclick="setLang('mr')" id="lang-mr">मराठी</button>
+    </div>
+
+    <!-- AI Audio helper -->
+    <button class="ai-audio-btn" onclick="speakPageInstructions()" id="lt-audiohelp" title="Audio instructions for this page">
+      🔊 <span id="lt-audiohelp-text">Audio Help</span>
+    </button>
+
+    <div class="login-form">
+      <div class="form-group">
+        <label id="lt-email">Email Address</label>
+        <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label id="lt-password">Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary btn-full" onclick="handleLogin()" id="lt-loginbtn">Sign In →</button>
+      <p class="login-switch" id="lt-noaccount">Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+    </div>
+
+    <div class="login-form hidden" id="register-form">
+      <div class="form-group">
+        <label id="lt-regname">Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label id="lt-regemail">Email Address</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label id="lt-regpwd">Password</label>
+        <input type="password" id="reg-password" placeholder="Create a password" />
+      </div>
+      <button class="btn-primary btn-full" onclick="handleRegister()" id="lt-regbtn">Create Account →</button>
+      <p class="login-switch" id="lt-haveaccount">Already have an account? <a href="#" onclick="showLogin()">Sign In</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app hidden" id="app-root">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-icon">🛡️</span>
+      <span class="topbar-brand">Intelli<b>KYC</b></span>
+    </div>
+    <div class="topbar-right">
+      <!-- Language Switch -->
+      <div class="lang-switch">
+        <button class="lang-btn active" onclick="setLang('en')" id="app-lang-en">EN</button>
+        <button class="lang-btn" onclick="setLang('hi')" id="app-lang-hi">हि</button>
+        <button class="lang-btn" onclick="setLang('mr')" id="app-lang-mr">म</button>
+      </div>
+      <!-- AI Audio -->
+      <button class="ai-audio-pill" onclick="speakPageInstructions()" title="Listen to instructions">
+        🔊 <span id="topbar-audio-label">AI Audio</span>
+      </button>
+      <div class="topbar-user">
+        <span class="user-avatar" id="user-avatar-icon">👤</span>
+        <span id="topbar-username">User</span>
+        <button class="btn-signout" onclick="signOut()" id="lt-signout">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="steps-nav">
+        <div class="step-item active" id="nav-1">
+          <span class="step-num">1</span>
+          <span class="step-label" id="snav-1">Personal Info</span>
+        </div>
+        <div class="step-item" id="nav-2">
+          <span class="step-num">2</span>
+          <span class="step-label" id="snav-2">Document Upload</span>
+        </div>
+        <div class="step-item" id="nav-3">
+          <span class="step-num">3</span>
+          <span class="step-label" id="snav-3">Liveness Check</span>
+        </div>
+        <div class="step-item" id="nav-4">
+          <span class="step-num">4</span>
+          <span class="step-label" id="snav-4">Behavioral Check</span>
+        </div>
+        <div class="step-item" id="nav-5">
+          <span class="step-num">5</span>
+          <span class="step-label" id="snav-5">Result</span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>🔒</span> <span id="sf-secured">Secured by AI</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ===== STEP 1: Personal Info ===== -->
+      <section class="step-section active" id="step-1">
+        <div class="section-header">
+          <h2 id="s1-title">Personal Information</h2>
+          <p id="s1-sub">Fill in your details accurately as per your ID document.</p>
+          <button class="audio-hint-btn" onclick="speakStep(1)">🔊 <span id="s1-listen">Listen</span></button>
+        </div>
+
+        <form id="personal-form" class="form-grid" autocomplete="off" onsubmit="return false;">
+          <div class="form-group">
+            <label id="lbl-fname">Full Name</label>
+            <input type="text" id="full-name" placeholder="As on ID document" required />
+          </div>
+          <div class="form-group">
+            <label id="lbl-dob">Date of Birth</label>
+            <input type="date" id="dob" required />
+          </div>
+          <div class="form-group">
+            <label id="lbl-email">Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label id="lbl-phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="+91 XXXXX XXXXX" required />
+          </div>
+          <div class="form-group full-width">
+            <label id="lbl-address">Address</label>
+            <input type="text" id="address" placeholder="Street, City, State" required />
+          </div>
+
+          <!-- Security Question -->
+          <div class="form-group full-width security-q-group">
+            <label id="lbl-secq">🔐 Security Question</label>
+            <select id="security-question" required>
+              <option value="" id="sq-placeholder">Select a security question</option>
+              <option value="pet">What is the name of your first pet?</option>
+              <option value="school">What was the name of your first school?</option>
+              <option value="city">In what city were you born?</option>
+              <option value="mother">What is your mother's maiden name?</option>
+              <option value="friend">What is the name of your childhood best friend?</option>
+              <option value="car">What was the make of your first car?</option>
+              <option value="food">What is your favourite childhood food?</option>
+              <option value="sport">What was your first sport or hobby?</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label id="lbl-secans">Your Answer <span class="sec-hint" id="lbl-secans-hint">(only you know this)</span></label>
+            <input type="text" id="security-answer" placeholder="Type your answer here" required autocomplete="off" />
+            <p class="pet-note" id="secq-warn">⚠️ Remember this answer — you must confirm it on every step.</p>
+          </div>
+        </form>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="goToStep(2)" id="s1-continue">Continue →</button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 2: Document Upload ===== -->
+      <section class="step-section" id="step-2">
+        <div class="section-header">
+          <h2 id="s2-title">Document Upload</h2>
+          <p id="s2-sub">Upload a clear photo of your ID. AI will extract and verify details.</p>
+          <button class="audio-hint-btn" onclick="speakStep(2)">🔊 <span id="s2-listen">Listen</span></button>
+        </div>
+
+        <!-- Security confirm -->
+        <div class="sec-confirm-box" id="sec-confirm-2">
+          <span class="sec-lock-icon">🔐</span>
+          <div class="sec-confirm-inner">
+            <label id="lt-confirmsec">Confirm your security answer to proceed</label>
+            <input type="text" id="sec-ans-2" class="sec-confirm-input" placeholder="Your security answer..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="doc-id-row">
+          <div class="form-group">
+            <label id="lbl-idtype">ID Type</label>
+            <select id="id-type" required>
+              <option value="" id="idtype-ph">Select ID Type</option>
+              <option value="aadhaar">Aadhaar Card</option>
+              <option value="pan">PAN Card</option>
+              <option value="passport">Passport</option>
+              <option value="driving_license">Driving License</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="lbl-idnum">ID Number</label>
+            <input type="text" id="id-number" placeholder="Enter your ID number" required />
+          </div>
+        </div>
+
+        <div class="upload-area" id="doc-upload-area">
+          <div class="upload-icon">📄</div>
+          <p id="upload-drag">Drag & drop your ID document here</p>
+          <p class="upload-sub">or</p>
+          <label class="btn-secondary" for="doc-file" id="upload-browse">Browse File</label>
+          <input type="file" id="doc-file" accept="image/*,.pdf" hidden />
+          <p class="upload-hint" id="upload-hint">Supported: JPG, PNG, PDF — <strong>Max 1 MB</strong></p>
+        </div>
+
+        <div id="doc-preview" class="doc-preview hidden">
+          <img id="doc-img" src="" alt="Document Preview" />
+          <div id="ocr-result" class="ocr-result">
+            <div class="ocr-loading hidden" id="ocr-loading">
+              <div class="spinner"></div>
+              <span id="ocr-extracting">Extracting document data...</span>
+            </div>
+            <div id="ocr-data" class="hidden"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-outline" onclick="goToStep(1)" id="s2-back">← Back</button>
+          <button class="btn-primary" id="doc-next-btn" onclick="processDocument()">Verify Document →</button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 3: Liveness ===== -->
+      <section class="step-section" id="step-3">
+        <div class="section-header">
+          <h2 id="s3-title">Liveness Detection</h2>
+          <p id="s3-sub">Confirm you are physically present. Follow the on-screen instructions.</p>
+          <button class="audio-hint-btn" onclick="speakStep(3)">🔊 <span id="s3-listen">Listen</span></button>
+        </div>
+
+        <!-- Security confirm -->
+        <div class="sec-confirm-box" id="sec-confirm-3">
+          <span class="sec-lock-icon">🔐</span>
+          <div class="sec-confirm-inner">
+            <label id="lt-confirmsec3">Confirm your security answer to proceed</label>
+            <input type="text" id="sec-ans-3" class="sec-confirm-input" placeholder="Your security answer..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="liveness-container">
+          <div class="camera-box">
+            <video id="camera-feed" autoplay playsinline></video>
+            <canvas id="camera-canvas" hidden></canvas>
+            <div class="camera-overlay" id="camera-overlay">
+              <div class="face-guide"></div>
+            </div>
+          <div class="challenge-badge" id="challenge-badge">Position your face in the circle</div>
+          </div>
+          <div class="challenges-panel">
+            <h3 id="s3-challenges">Liveness Challenges</h3>
+            <div class="challenge-list" id="challenge-list">
+              <div class="challenge-item" id="ch-blink">
+                <span class="ch-icon">👁️</span>
+                <span class="ch-text" id="ch-blink-text">Blink twice</span>
+                <span class="ch-status pending" id="ch-blink-status">Pending</span>
+              </div>
+              <div class="challenge-item" id="ch-smile">
+                <span class="ch-icon">😊</span>
+                <span class="ch-text" id="ch-smile-text">Smile naturally</span>
+                <span class="ch-status pending" id="ch-smile-status">Pending</span>
+              </div>
+              <div class="challenge-item" id="ch-turn">
+                <span class="ch-icon">↔️</span>
+                <span class="ch-text" id="ch-turn-text">Turn head left</span>
+                <span class="ch-status pending" id="ch-turn-status">Pending</span>
+              </div>
+              <div class="challenge-item" id="ch-nod">
+                <span class="ch-icon">↕️</span>
+                <span class="ch-text" id="ch-nod-text">Nod your head</span>
+                <span class="ch-status pending" id="ch-nod-status">Pending</span>
+              </div>
+            </div>
+            <div class="liveness-controls">
+              <button class="btn-primary" id="start-liveness-btn" onclick="startLiveness()">Start Camera</button>
+              <button class="btn-success hidden" id="capture-btn" onclick="captureLiveness()">Capture & Verify</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo/Video stored notice -->
+        <div class="storage-notice" id="s3-storage-notice">
+          <span>📷</span> <span id="storage-note-text">Your photo will be securely stored (compressed) for KYC records.</span>
+        </div>
+
+        <!-- ── Face Comparison Result ── -->
+        <div class="face-compare-box hidden" id="face-compare-box">
+          <div class="fc-header">
+            <span class="fc-icon" id="face-compare-icon">🔄</span>
+            <div class="fc-titles">
+              <span class="fc-status" id="face-compare-status">Comparing Aadhaar photograph with live face...</span>
+              <span class="fc-score-wrap">Match Score: <strong id="face-compare-score">--</strong></span>
+            </div>
+          </div>
+          <p class="fc-msg" id="face-compare-msg"></p>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-outline" onclick="goToStep(2)" id="s3-back">← Back</button>
+          <button class="btn-primary" id="liveness-next-btn" onclick="goToStep(4)" disabled id="s3-continue">Continue →</button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 4: Behavioral ===== -->
+      <section class="step-section" id="step-4">
+        <div class="section-header">
+          <h2 id="s4-title">Behavioral Biometrics</h2>
+          <p id="s4-sub">Type the phrase naturally. We analyze your typing pattern for identity verification.</p>
+          <button class="audio-hint-btn" onclick="speakStep(4)">🔊 <span id="s4-listen">Listen</span></button>
+        </div>
+
+        <!-- Security confirm -->
+        <div class="sec-confirm-box" id="sec-confirm-4">
+          <span class="sec-lock-icon">🔐</span>
+          <div class="sec-confirm-inner">
+            <label id="lt-confirmsec4">Confirm your security answer to proceed</label>
+            <input type="text" id="sec-ans-4" class="sec-confirm-input" placeholder="Your security answer..." autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Can't type? Audio recording option -->
+        <div class="audio-alt-box" id="audio-alt-box">
+          <span>🎙️</span>
+          <div>
+            <p id="s4-canttype"><strong>Can't type?</strong> Record your voice statement instead.</p>
+            <div class="audio-rec-controls">
+              <button class="btn-outline btn-sm" id="start-rec-btn" onclick="startAudioRecording()">🔴 Start Recording</button>
+              <button class="btn-secondary btn-sm hidden" id="stop-rec-btn" onclick="stopAudioRecording()">⏹ Stop</button>
+              <span class="rec-status" id="rec-status"></span>
+            </div>
+            <audio id="audio-playback" class="hidden" controls></audio>
+          </div>
+        </div>
+
+        <div class="behavioral-container">
+          <div class="phrase-box">
+            <p class="phrase-label" id="s4-type-this">Type this phrase:</p>
+            <p class="phrase-text" id="typing-phrase">"The quick brown fox jumps over the lazy dog"</p>
+          </div>
+          <textarea id="behavioral-input" class="behavioral-textarea"
+            placeholder="Start typing the phrase above..." rows="4"></textarea>
+
+          <!-- Typing accuracy bar -->
+          <div class="accuracy-bar-container" id="accuracy-bar-container">
+            <div class="accuracy-bar-label">
+              <span id="acc-label-text">Typing Accuracy</span>
+              <span class="accuracy-pct" id="typing-accuracy-pct">0%</span>
+            </div>
+            <div class="accuracy-bar-track">
+              <div class="accuracy-bar-fill" id="accuracy-bar-fill" style="width:0%"></div>
+            </div>
+            <p class="accuracy-note" id="typing-accuracy-note"></p>
+          </div>
+
+          <div class="behavioral-metrics" id="behavioral-metrics">
+            <div class="metric-card">
+              <span class="metric-val" id="wpm-val">0</span>
+              <span class="metric-label" id="metric-wpm">WPM</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val" id="keystrokes-val">0</span>
+              <span class="metric-label" id="metric-keys">Keystrokes</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val" id="backspace-val">0</span>
+              <span class="metric-label" id="metric-corr">Corrections</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val" id="rhythm-val">--</span>
+              <span class="metric-label" id="metric-rhythm">Rhythm</span>
+            </div>
+          </div>
+          <div class="sensor-panel">
+            <h4 id="sensor-title">📱 Device Sensor Data</h4>
+            <div class="sensor-grid">
+              <div class="sensor-item"><span id="sensor-ax-lbl">Accelerometer X</span><span id="acc-x">0.00</span></div>
+              <div class="sensor-item"><span id="sensor-ay-lbl">Accelerometer Y</span><span id="acc-y">0.00</span></div>
+              <div class="sensor-item"><span id="sensor-az-lbl">Accelerometer Z</span><span id="acc-z">0.00</span></div>
+              <div class="sensor-item"><span id="sensor-gyro-lbl">Gyroscope α</span><span id="gyro-a">0.00</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="goToStep(3)" id="s4-back">← Back</button>
+          <button class="btn-primary" onclick="submitBehavioral()" id="s4-submit">Submit & Analyze →</button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 5: Result ===== -->
+      <section class="step-section" id="step-5">
+        <div class="section-header">
+          <h2 id="s5-title">Verification Result</h2>
+          <p id="s5-sub">Your KYC analysis is complete.</p>
+          <button class="audio-hint-btn" onclick="speakStep(5)">🔊 <span id="s5-listen">Listen</span></button>
+        </div>
+        <div class="result-container" id="result-container">
+          <div class="result-loading" id="result-loading">
+            <div class="spinner large"></div>
+            <p id="result-loading-text">Processing all verification layers...</p>
+          </div>
+          <div class="result-card hidden" id="result-card">
+
+            <!-- KYC Proceed Decision (shown BEFORE final score) -->
+            <div class="kyc-proceed-banner hidden" id="kyc-proceed-banner">
+              <span id="kyc-proceed-icon">✅</span>
+              <div>
+                <h3 id="kyc-proceed-title">Proceed with KYC?</h3>
+                <p id="kyc-proceed-msg">Based on preliminary checks, we recommend proceeding.</p>
+              </div>
+            </div>
+
+            <div class="trust-score-ring" id="trust-ring">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                <circle cx="60" cy="60" r="50" class="ring-fill" id="ring-fill"/>
+              </svg>
+              <div class="score-text">
+                <span id="score-number">0</span>
+                <span class="score-label" id="score-label-text">Trust Score</span>
+              </div>
+            </div>
+
+            <div class="verdict-badge" id="verdict-badge">--</div>
+
+            <!-- Verification accuracy display -->
+            <div class="verification-accuracy-box" id="verification-accuracy-box">
+              <span class="va-label" id="va-label">Verification Accuracy</span>
+              <span class="va-value" id="va-value">--</span>
+            </div>
+
+            <div class="result-breakdown" id="result-breakdown"></div>
+
+            <!-- Data stored confirmation -->
+            <div class="data-stored-notice" id="data-stored-notice">
+              <span>🗄️</span> <span id="data-stored-text">Your KYC data has been securely saved to the database.</span>
+            </div>
+
+            <div class="result-actions">
+              <button class="btn-primary" onclick="downloadReport()" id="btn-download">Download Report</button>
+              <button class="btn-outline" onclick="resetKYC()" id="btn-reset">Start New KYC</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== ADMIN/DB VIEWER PANEL ===== -->
+<div id="admin-overlay" class="admin-overlay hidden">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>🗄️ <span id="admin-title">KYC Database</span></h2>
+      <button onclick="closeAdmin()" class="admin-close">✕</button>
+    </div>
+    <div id="admin-table-wrap"></div>
+  </div>
+</div>
+
+<!-- Admin trigger (bottom right) -->
+<button class="admin-fab" onclick="openAdmin()" title="View Database">🗄️</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
